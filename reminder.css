@@ -1,0 +1,121 @@
+/* 日常提醒模块专用样式 —— 不改动 styles.css */
+
+.reminder-row { flex-wrap: wrap; }
+.reminder-row .row-copy strong.is-done { color: var(--muted); text-decoration: line-through; }
+
+.switch-wrap { position: relative; display: inline-flex; flex: none; align-items: center; width: 44px; height: 26px; cursor: pointer; }
+.switch { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.switch-track { position: absolute; inset: 0; border-radius: 99px; background: #d5e2de; transition: background .16s ease; }
+.switch-track::after { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: white; box-shadow: 0 1px 3px rgba(20, 60, 55, .22); content: ''; transition: transform .16s ease; }
+.switch:checked + .switch-track { background: var(--teal); }
+.switch:checked + .switch-track::after { transform: translateX(18px); }
+.switch:focus-visible + .switch-track { outline: 3px solid #1c5b98; outline-offset: 2px; }
+
+.icon-btn { flex: none; min-height: 36px; padding: 6px 10px; border: 1px solid #e2d5cd; border-radius: 10px; color: #a2543f; background: #fff7f3; font-size: 12px; font-weight: 650; cursor: pointer; }
+.icon-btn:hover { background: #ffefe8; }
+
+.form-grid { display: grid; gap: 12px; }
+.field { display: grid; gap: 6px; }
+.field > span { color: var(--muted); font-size: 12px; font-weight: 650; }
+.field input[type="text"], .field input[type="time"], .field select {
+  min-height: 44px; border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px;
+  color: var(--ink); background: white; font: inherit; font-size: 14px;
+}
+.field input:focus-visible, .field select:focus-visible { border-color: var(--teal); }
+
+.week-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.week-chip { display: inline-flex; cursor: pointer; }
+.week-chip input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.week-chip span {
+  display: grid; width: 38px; height: 38px; place-items: center;
+  border: 1px solid var(--line); border-radius: 12px; color: var(--teal-deep);
+  background: white; font-size: 13px; font-weight: 650;
+}
+.week-chip input:checked + span { border-color: var(--teal-deep); color: white; background: var(--teal-deep); }
+.week-chip input:focus-visible + span { outline: 3px solid #1c5b98; outline-offset: 2px; }
+
+.form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.primary-btn { min-height: 44px; padding: 10px 18px; border: 0; border-radius: 12px; color: white; background: var(--teal-deep); font-size: 14px; font-weight: 700; cursor: pointer; }
+.primary-btn:hover { background: #0e574f; }
+.ghost-btn { min-height: 44px; padding: 9px 14px; border: 1px solid #b5d5cb; border-radius: 12px; color: var(--teal-deep); background: #f0f8f4; font-size: 13px; font-weight: 650; cursor: pointer; }
+.form-hint { margin: 0; color: var(--muted); font-size: 12px; min-height: 17px; }
+
+.tts-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tts-row p { margin: 0; color: var(--muted); font-size: 12px; }
+
+/* 提醒安排卡：统计标签与「新增提醒」按钮同一行，按钮靠右 */
+.state-foot { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; }
+.state-foot .state-meta { flex: 1 1 auto; min-width: 0; margin-top: 0; }
+.state-action {
+  display: inline-flex; flex: none; align-items: center; min-height: 34px; margin-left: auto; border: 1px solid rgba(255,255,255,.55);
+  border-radius: 10px; padding: 6px 12px; color: #0f5b54; background: #ffffff;
+  font: inherit; font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap;
+  cursor: pointer; box-shadow: 0 2px 8px rgba(9, 52, 47, .16);
+}
+.state-action:hover { background: #f0f8f4; }
+.state-action:focus-visible { outline: 3px solid #1c5b98; outline-offset: 2px; }
+
+/* 新增提醒页的返回箭头 */
+.back-arrow { display: grid; flex: none; width: 30px; height: 30px; place-items: center; border: 1px solid var(--line); border-radius: 10px; color: var(--teal-deep); background: white; font-size: 18px; line-height: 1; }
+
+.ring-overlay { position: fixed; z-index: 40; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(14, 48, 44, .55); backdrop-filter: blur(3px); }
+.ring-card { width: min(100%, 380px); border-radius: 24px; padding: 24px; background: white; box-shadow: 0 24px 60px rgba(12, 45, 40, .3); text-align: center; }
+.ring-card .eyebrow { margin-bottom: 10px; }
+.ring-card h2 { margin: 0 0 6px; font-size: 26px; }
+.ring-script { margin: 0 0 20px; color: var(--muted); font-size: 13px; }
+.ring-actions { display: grid; gap: 10px; }
+.ring-actions .primary-btn { width: 100%; }
+.ring-actions .ghost-btn { width: 100%; }
+.ring-close { border: 0; background: none; color: var(--muted); font-size: 12px; cursor: pointer; padding: 6px; }
+
+/* 页内小窗：新增提醒（不跳转页面） */
+.sheet-overlay { position: fixed; z-index: 30; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding: 20px; background: rgba(14, 48, 44, .5); backdrop-filter: blur(3px); }
+.sheet-card {
+  width: min(100%, 430px); max-height: calc(100vh - 40px); overflow: auto;
+  border-radius: 24px; padding: 20px; background: white;
+  box-shadow: 0 24px 60px rgba(12, 45, 40, .32);
+  animation: sheet-in .18s ease-out;
+}
+@keyframes sheet-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.sheet-head h2 { margin: 0; font-size: 20px; }
+.sheet-head p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+.sheet-close {
+  flex: none; display: grid; width: 32px; height: 32px; place-items: center;
+  border: 1px solid var(--line); border-radius: 10px; color: var(--muted);
+  background: white; font-size: 18px; line-height: 1; cursor: pointer;
+}
+.sheet-close:hover { background: #f3f7f5; }
+
+.reminder-toast {
+  position: fixed; z-index: 50; left: 50%; bottom: 96px; margin: 0;
+  padding: 10px 16px; border-radius: 12px; color: white; background: rgba(18, 74, 67, .94);
+  font-size: 13px; font-weight: 650; box-shadow: 0 12px 28px rgba(12, 45, 40, .28);
+  opacity: 0; transform: translate(-50%, 8px); transition: opacity .18s ease, transform .18s ease;
+  pointer-events: none; max-width: calc(100% - 40px);
+}
+.reminder-toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 420px) {
+  .reminder-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; column-gap: 10px; row-gap: 8px; }
+  .reminder-row .plan-time { grid-area: 1 / 1; width: auto; }
+  .reminder-row .row-copy { grid-area: 1 / 2 / 2 / -1; }
+  .reminder-row .badge { grid-area: 2 / 1; justify-self: start; }
+  .reminder-row .switch-wrap { grid-area: 2 / 3; justify-self: end; }
+  .reminder-row .icon-btn { grid-area: 2 / 4; }
+  .icon-btn { padding: 6px 8px; }
+  .state-action { margin-left: 0; }
+  .sheet-overlay { padding: 12px; }
+  .sheet-card { padding: 18px; border-radius: 20px; }
+  .week-row { gap: 6px; }
+  .week-chip span { width: 34px; height: 34px; font-size: 12px; }
+}
+
+@media (min-width: 560px) {
+  .sheet-overlay { align-items: center; }
+}
+
+
+@media (max-width: 360px) {
+  .reminder-row { gap: 8px; }
+}
