@@ -1,0 +1,93 @@
+"""Device-local fallback notification preference; email remains on by default."""
+import json
+import os
+from pathlib import Path
+from threading import Lock
+
+_lock = Lock()
+_DEFAULT = {'primaryChannel': 'app', 'emailFallbackEnabled': True,
+            'emailMode': 'existing-recipient', 'acknowledgementTimeoutSeconds': 120}
+
+
+def path():
+    configured = os.environ.get('EMS_FAMILY_PREFERENCES')
+    return Path(configured) if configured else Path.home() / '.ems' / 'family-preferences.json'
+
+
+def read():
+    try:
+        with _lock, path().open(encoding='utf-8') as source:
+            value = json.load(source)
+        if isinstance(value, dict):
+            return {**_DEFAULT, **value}
+    except (OSError, ValueError):
+        pass
+    return dict(_DEFAULT)
+
+
+def note_alert_sent(event_id, frame_path=None):
+    state = read()
+    pending = list(state.get('pendingAppAlerts') or [])
+    if any(item.get('eventId') == event_id for item in pending):
+        return
+    pending.append({'eventId': event_id, 'createdAt': __import__('time').time(),
+                    'framePath': str(frame_path) if frame_path else None,
+                    'emailFallbackAttempted': False})
+    _write({**state, 'pendingAppAlerts': pending[-300:]})
+
+
+def pending_alerts():
+    return list(read().get('pendingAppAlerts') or [])
+
+
+def update_pending_alert(event_id, **updates):
+    state = read()
+    pending = list(state.get('pendingAppAlerts') or [])
+    found = False
+    for item in pending:
+        if item.get('eventId') == event_id:
+            item.update(updates)
+            found = True
+            break
+    if not found:
+        return False
+    if updates.get('handling') in {'contacted', 'safe'}:
+        pending = [item for item in pending if item.get('eventId') != event_id]
+    _write({**state, 'pendingAppAlerts': pending})
+    return True
+
+
+def clear_pending_alert(event_id):
+    state = read()
+    pending = [item for item in state.get('pendingAppAlerts') or [] if item.get('eventId') != event_id]
+    _write({**state, 'pendingAppAlerts': pending})
+
+
+def _write(value):
+    target = path()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temporary = target.with_suffix(target.suffix + '.tmp')
+    with _lock:
+        with temporary.open('w', encoding='utf-8') as stream:
+            json.dump(value, stream, ensure_ascii=False)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, target)
+
+
+def email_fallback_enabled():
+    return read().get('emailFallbackEnabled') is True
+
+
+def set_email_fallback(enabled):
+    target = path()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    value = {**_DEFAULT, 'emailFallbackEnabled': bool(enabled)}
+    temporary = target.with_suffix(target.suffix + '.tmp')
+    with _lock:
+        with temporary.open('w', encoding='utf-8') as stream:
+            json.dump(value, stream, ensure_ascii=False)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, target)
+    return value

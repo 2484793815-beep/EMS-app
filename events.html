@@ -6,46 +6,36 @@
   <meta name="theme-color" content="#f8fbfa">
   <title>事件记录 · EMS 家属端</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="device-api.js" defer></script>
+  <script src="store.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="fall-alert.js" defer></script>
 </head>
 <body><div class="app">
-  <header class="topbar"><a class="brand" href="index.html"><img src="../assets/ems-logo.png" alt="EMS 居家守护标识"><span><span class="brand-title">安心守护</span><span class="brand-caption">EMS 家属端 · 演示原型</span></span></a><span class="demo-pill">静态演示 · 示例状态</span></header>
+  <header class="topbar"><a class="brand" href="index.html"><img src="assets/ems-logo.png" alt="EMS 居家守护标识"><span><span class="brand-title">安心守护</span><span class="brand-caption">EMS 家属端 · 演示原型</span></span></a><span class="demo-pill">连接中</span></header>
   <main>
-    <section class="page-heading"><p class="eyebrow">5 月 20 日至 21 日 · 示例时间线</p><h1>事件记录</h1><p>昨日的风险提示已确认，当前待关注 0 条。</p></section>
-    <div class="metric-grid">
-      <div class="metric"><span>今日记录</span><strong>3 条</strong><small>活动 2 条，设备 1 条</small></div>
-      <div class="metric" role="status" aria-atomic="true"><span>当前筛选</span><strong id="filter-count">5 条</strong><small>涵盖两天的示例记录</small></div>
-    </div>
-    <div class="chip-row" id="event-filters" role="group" aria-label="按记录类型筛选" hidden>
-      <button class="chip" type="button" data-filter="all" aria-pressed="true">全部</button>
-      <button class="chip" type="button" data-filter="activity" aria-pressed="false">活动</button>
-      <button class="chip" type="button" data-filter="alert" aria-pressed="false">关注</button>
-      <button class="chip" type="button" data-filter="device" aria-pressed="false">设备</button>
-    </div>
-    <section data-date-group aria-labelledby="today">
-      <h2 class="event-date" id="today"><span>今天 · 5 月 21 日</span><span data-group-count>3 条</span></h2>
-      <div class="card event-list">
-        <div class="event-item" data-category="activity" id="activity-0836"><time class="event-time">08:36</time><div><h3>检测到日常活动</h3><p>客厅 · 活动状态平稳，持续约 12 分钟</p></div><span class="badge">已记录</span></div>
-        <div class="event-item" data-category="device" id="device-0800"><time class="event-time">08:00</time><div><h3>设备定时自检完成</h3><p>客厅监护终端 · 示例结果正常</p></div><span class="badge">正常</span></div>
-        <div class="event-item" data-category="activity" id="activity-0718"><time class="event-time">07:18</time><div><h3>起床活动</h3><p>卧室至客厅 · 示例活动记录</p></div><span class="badge">已记录</span></div>
+    <section class="page-heading"><p class="eyebrow">家庭动态</p><div class="heading-actions"><h1>事件记录</h1><button class="ghost-btn" type="button" id="remote-refresh">刷新记录</button></div><p id="events-lead">正在连接终端…</p></section>
+    <p class="sync-status" id="remote-event-status" role="status"></p>
+    <div id="remote-event-controls" class="remote-event-controls" hidden>
+      <div class="chip-row" id="event-filters" role="group" aria-label="事件分类">
+        <button class="chip" data-filter="all">全部</button><button class="chip" data-filter="alert">报警</button>
+        <button class="chip" data-filter="activity">活动</button><button class="chip" data-filter="device">设备</button>
       </div>
-    </section>
-    <section data-date-group aria-labelledby="yesterday">
-      <h2 class="event-date" id="yesterday"><span>昨天 · 5 月 20 日</span><span data-group-count>2 条</span></h2>
-      <div class="card event-list">
-        <details class="event-item risk-detail" data-category="alert">
-          <summary><time class="event-time">20:46</time><strong>跌倒风险提示</strong><span class="disclosure-tail"><span class="badge warn">已确认</span></span></summary>
-          <div class="detail-body"><dl>
-            <dt>地点</dt><dd>客厅</dd>
-            <dt>触发方式</dt><dd>姿态检测 · 示例</dd>
-            <dt>确认结果</dt><dd>家属已确认，长者状态平稳。</dd>
-          </dl><p>此记录为虚构演示，未发生真实报警。</p></div>
-        </details>
-        <div class="event-item" data-category="device"><time class="event-time">08:05</time><div><h3>设备定时自检完成</h3><p>客厅监护终端 · 示例结果正常</p></div><span class="badge">正常</span></div>
-      </div>
-    </section>
-    <p class="empty-state" id="empty-events" hidden>这一分类暂无示例记录。选择「全部」可查看其他记录。</p>
-    <p class="notice">这些记录均为虚构示例。此页面不会监测长者、触发报警或发送通知。</p>
+      <div class="form-actions"><input type="date" id="event-date" aria-label="按日期筛选"><button class="ghost-btn" id="clear-date">所有日期</button><span id="filter-count"></span></div>
+    </div>
+    <div id="event-timeline"></div>
+    <p class="empty-state" id="empty-events" hidden>当前筛选暂无记录。</p>
+    <button id="more-events" class="ghost-btn" hidden>加载更早记录</button>
+    <p class="notice">停止手机响铃不会确认平安。处理记录和备注由终端保存，已绑定家属可见，不会解除现场告警。</p>
+    <dialog id="event-editor" class="ems-alarm-card" aria-labelledby="editor-title">
+      <form class="form-grid" id="event-form">
+        <h2 id="editor-title"></h2><p id="editor-info"></p>
+        <label class="field"><span>处理人</span><input name="by" required maxlength="32" placeholder="填写姓名或称呼"></label>
+        <label class="field"><span>备注</span><input name="note" maxlength="200" placeholder="填写核实情况"></label>
+        <p id="editor-error" role="alert"></p>
+        <div class="form-actions"><button type="button" id="editor-cancel" class="ghost-btn">取消</button><button type="submit" class="primary-btn">提交记录</button></div>
+      </form>
+    </dialog>
   </main>
   <nav class="tabbar" aria-label="主要页面"><a class="tab" href="index.html"><span class="tab-icon" aria-hidden="true">⌂</span><span>首页</span></a><a class="tab" href="events.html" aria-current="page"><span class="tab-icon" aria-hidden="true">▤</span><span>事件</span></a><a class="tab" href="devices.html"><span class="tab-icon" aria-hidden="true">▣</span><span>设备</span></a><a class="tab" href="care.html"><span class="tab-icon" aria-hidden="true">♡</span><span>照护</span></a></nav>
 </div></body></html>

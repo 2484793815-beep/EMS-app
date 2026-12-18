@@ -1,0 +1,35 @@
+{
+  "screens": {
+    "devices.html": {
+      "original": {
+        "kind": "web",
+        "size": "1280x800"
+      }
+    },
+    "events.html": {
+      "original": {
+        "kind": "web",
+        "size": "1280x800"
+      }
+    },
+    "care.html": {
+      "original": {
+        "kind": "web",
+        "size": "1280x800"
+      }
+    },
+    "index.html": {
+      "original": {
+        "kind": "web",
+        "size": "1280x800"
+      }
+    },
+    "reminder.html": {
+      "original": {
+        "kind": "web",
+        "size": "1280x800"
+      }
+    }
+  },
+  "format": "dsh-design-studio/page-settings@1"
+}

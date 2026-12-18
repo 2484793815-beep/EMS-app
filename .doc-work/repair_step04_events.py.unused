@@ -1,0 +1,26 @@
+from pathlib import Path
+p=Path('events.html'); b=p.read_bytes(); s=b.decode('utf-8').replace('\r\n','\n'); old=s
+blocks=['''    <p id="remote-event-status" class="sync-status" hidden role="status" aria-live="polite"></p>
+    <div id="remote-event-controls" class="remote-event-controls" hidden>
+      <div class="chip-row" id="remote-filter-buttons" role="group" aria-label="筛选设备事件">
+        <button class="chip" type="button" data-remote-filter="all" aria-pressed="true">全部</button>
+        <button class="chip" type="button" data-remote-filter="activity" aria-pressed="false">活动</button>
+        <button class="chip" type="button" data-remote-filter="device" aria-pressed="false">设备</button>
+        <button class="chip" type="button" data-remote-filter="alert" aria-pressed="false">报警</button>
+      </div>
+      <p>设备记录按时间筛选。处理状态和备注保存在监护终端，绑定手机可同步查看。</p>
+      <button class="ghost-btn" type="button" id="remote-refresh">刷新设备记录</button>
+    </div>
+''','''    <p id="remote-event-status" class="sync-status" role="status" aria-live="polite" hidden></p>
+    <div id="remote-event-controls" class="remote-event-controls" hidden>
+      <div class="chip-row" role="group" aria-label="筛选设备事件"><button class="chip" data-remote-filter="all" aria-pressed="true">全部</button><button class="chip" data-remote-filter="alert" aria-pressed="false">关注</button><button class="chip" data-remote-filter="activity" aria-pressed="false">活动</button><button class="chip" data-remote-filter="device" aria-pressed="false">设备</button></div>
+      <p>“已收到”不代表已联系或已确认平安。处理状态由设备保存，绑定手机共同可见。</p>
+      <div class="form-actions"><button class="ghost-btn" type="button" id="remote-refresh">刷新事件</button><button class="ghost-btn" type="button" id="contacts-toggle" aria-expanded="false">查看告警接收人</button></div>
+      <div id="event-contacts" hidden role="status" aria-live="polite"></div>
+    </div>
+''']
+for block in blocks:
+ assert s.count(block)==1,('count',s.count(block));s=s.replace(block,'',1)
+assert s!=old
+p.write_bytes(s.replace('\n','\r\n' if b'\r\n' in b else '\n').encode('utf-8'))
+print('Removed conflicting duplicate event control block')

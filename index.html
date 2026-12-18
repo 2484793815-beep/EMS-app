@@ -6,43 +6,50 @@
   <meta name="theme-color" content="#f8fbfa">
   <title>监护首页 · EMS 家属端</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="device-api.js" defer></script>
+  <script src="store.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="fall-alert.js" defer></script>
 </head>
 <body>
   <div class="app">
     <header class="topbar">
       <a class="brand" href="index.html" aria-label="EMS 家属端首页">
-        <img src="../assets/ems-logo.png" alt="EMS 居家守护标识">
+        <img src="assets/ems-logo.png" alt="EMS 居家守护标识">
         <span><span class="brand-title">安心守护</span><span class="brand-caption">EMS 家属端 · 演示原型</span></span>
       </a>
       <span class="demo-pill">静态演示 · 示例状态</span>
     </header>
     <main>
       <section class="page-heading">
-        <p class="eyebrow">周二 · 5 月 21 日　08:42 更新</p>
-        <h1>早上好，林女士</h1>
+        <p class="eyebrow" id="home-date">周二 · 5 月 21 日　08:42 更新</p>
+        <h1 id="home-greet">早上好，林女士</h1>
         <p>这里是家中监护情况的示例概览</p>
       </section>
       <div class="home-grid">
-        <section class="card state-card" aria-label="长者状态示例">
-          <div class="state-top"><div><p class="eyebrow">长者当前状态 · 示例</p><h2>一切平稳</h2><p class="state-sub">暂未发现需要关注的异常</p></div><div class="status-mark" aria-hidden="true">✓</div></div>
-          <div class="state-meta"><span>今日记录　3 条</span><span>待关注 0 条 · 昨日风险已确认</span></div>
+        <section class="card state-card" id="home-state" aria-label="长者状态">
+          <div class="state-top"><div><p class="eyebrow">长者当前状态</p><h2 id="home-title">一切平稳</h2><p class="state-sub" id="home-sub">暂未发现需要关注的异常</p></div><div class="status-mark" id="home-mark" aria-hidden="true">✓</div></div>
+          <div class="state-meta" id="home-meta" role="status"><span>今日记录　3 条</span><span>待关注 0 条 · 昨日风险已确认</span></div>
+          <a class="primary-btn home-action" id="home-action" href="events.html" hidden>去确认平安 ›</a>
         </section>
-        <section class="card">
-          <div class="card-head"><div><h2>守护设备</h2><p>家中边缘端运行概况</p></div><span class="badge">● 在线示例</span></div>
-          <div class="device-strip"><span class="device-icon" aria-hidden="true">⌂</span><div class="device-info"><strong>客厅监护终端</strong><small>设备 EMS-01 · 示例连接</small></div><span class="live-dot" aria-label="在线示例"></span></div>
-        </section>
-        <section class="card visual-card">
-          <div class="card-head"><div><h2>居家环境示意</h2><p>本地占位插画，不是实时画面</p></div><span class="badge">示意图</span></div>
-          <div class="visual-placeholder" role="img" aria-label="抽象的室内环境示意占位图，非实时摄像头画面">
-            <div class="visual-center" aria-hidden="true"><span style="font-size:30px">⌂</span></div>
-            <div class="visual-caption"><strong>客厅 · 场景占位</strong><span>非实时视频</span></div>
+        <section class="card home-device">
+          <div class="card-head"><h2>守护设备</h2><a class="section-link" href="devices.html">设备详情 ›</a></div>
+          <div class="device-strip">
+            <div class="device-info">
+              <span class="badge">连接状态未知</span>
+              <strong>监护终端</strong><small>前往设备页查看连接</small>
+            </div>
+            <figure class="room-scene">
+              <img src="assets/living-room.svg" alt="客厅环境示意图">
+              <figcaption>示意图 · 非实时画面</figcaption>
+            </figure>
           </div>
         </section>
         <section class="card">
-          <div class="card-head"><div><h2>最近动态</h2><p>5 月 21 日 · 示例记录</p></div><a class="section-link" href="events.html">全部记录　›</a></div>
-          <a class="row" href="events.html#activity-0836"><span class="icon-box" aria-hidden="true">✓</span><span class="row-copy"><strong>检测到日常活动</strong><span>客厅 · 状态平稳</span></span><time class="row-trail">08:36</time></a>
+          <div class="card-head"><div><h2>最近动态</h2><p>最新 4 条记录</p></div><a class="section-link" href="events.html">全部记录　›</a></div>
+          <div id="home-recent"><a class="row" href="events.html#activity-0836"><span class="icon-box" aria-hidden="true">✓</span><span class="row-copy"><strong>检测到日常活动</strong><span>客厅 · 状态平稳</span></span><time class="row-trail">08:36</time></a>
           <a class="row" href="events.html#device-0800"><span class="icon-box" aria-hidden="true">▣</span><span class="row-copy"><strong>设备定时自检完成</strong><span>客厅监护终端 · 示例正常</span></span><time class="row-trail">08:00</time></a>
-          <a class="row" href="events.html#activity-0718"><span class="icon-box" aria-hidden="true">⌂</span><span class="row-copy"><strong>起床活动</strong><span>卧室至客厅</span></span><time class="row-trail">07:18</time></a>
+          <a class="row" href="events.html#activity-0718"><span class="icon-box" aria-hidden="true">⌂</span><span class="row-copy"><strong>起床活动</strong><span>卧室至客厅</span></span><time class="row-trail">07:18</time></a></div></div>
         </section>
       </div>
       <p class="disclaimer">页面为静态交互原型 · 所有姓名、时间与状态均为虚构示例</p>

@@ -497,7 +497,10 @@
     const snooze = overlay.querySelector('#ring-snooze');
     const close = overlay.querySelector('#ring-close');
     if (done) done.addEventListener('click', () => {
-      if (activeReminder) setDone(activeReminder.id, true);
+      if (activeReminder) {
+        setDone(activeReminder.id, true);
+        window.EMS?.addEvent({ category: 'activity', type: 'reminder_done', title: `已完成：${activeReminder.title}`, detail: `${activeReminder.time} 提醒 · 到点确认`, location: '家属端' });
+      }
       hideRing();
       renderList();
     });
